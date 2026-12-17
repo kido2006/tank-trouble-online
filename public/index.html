@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tank Trouble Online — Đấu Xe Tăng Mê Cung</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Toast notifications -->
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- ==================== HOME / LANDING VIEW ==================== -->
+    <section id="view-home" class="view active">
+      <div class="home-shell">
+        <header class="brand-header">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="54" height="54">
+              <rect x="14" y="12" width="36" height="40" rx="5" fill="#19c424" stroke="#0d7e14" stroke-width="3.5"/>
+              <rect x="27" y="2" width="10" height="24" rx="2" fill="#19c424" stroke="#0d7e14" stroke-width="3"/>
+              <circle cx="32" cy="33" r="11" fill="#39f044" stroke="#0d7e14" stroke-width="3"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">TANK TROUBLE <span class="badge-online">ONLINE</span></h1>
+            <p class="brand-sub">Bắn xe tăng mê cung tuổi thơ • 100% xử lý tại Server chống gian lận</p>
+          </div>
+        </header>
+
+        <div class="home-grid">
+          <!-- Profile & Play Card -->
+          <div class="card card-main">
+            <div class="form-group">
+              <label for="input-name">Tên hiển thị</label>
+              <input id="input-name" type="text" maxlength="16" placeholder="Ví dụ: Player 1" autocomplete="nickname" />
+            </div>
+
+            <div class="form-group">
+              <label>Chọn màu xe tăng</label>
+              <div id="home-color-picker" class="color-picker"></div>
+            </div>
+
+            <div class="action-stack">
+              <button id="btn-create-room" class="btn btn-primary btn-lg">
+                <span>🎯 Tạo Phòng Online (Mời Bạn)</span>
+              </button>
+
+              <div class="join-row">
+                <input id="input-room-code" type="text" maxlength="6" placeholder="Nhập mã phòng (VD: K7M2)" autocomplete="off" />
+                <button id="btn-join-room" class="btn btn-dark">Vào Phòng</button>
+              </div>
+
+              <div class="divider"><span>hoặc chơi ngay</span></div>
+
+              <button id="btn-solo-laika" class="btn btn-secondary">
+                <span>🤖 Đấu Nhanh Với Bot Laika</span>
+              </button>
+            </div>
+
+            <div class="controls-hint-box">
+              <strong>Điều khiển PC:</strong>
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> để lái</span> •
+              <span><kbd>Space</kbd> hoặc <kbd>M</kbd> để bắn / kích nổ bom</span>
+            </div>
+          </div>
+
+          <!-- Right column: Public rooms + Power-ups guide -->
+          <div class="side-stack">
+            <div class="card">
+              <div class="card-head">
+                <h2>Phòng Công Khai</h2>
+                <button id="btn-refresh-rooms" class="btn btn-ghost btn-sm" title="Làm mới">↻ Làm mới</button>
+              </div>
+              <div id="public-rooms-list" class="public-rooms-list">
+                <div class="empty-note">Chưa có phòng công khai nào. Hãy tạo phòng và mời bạn bè!</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Vũ khí & Vật phẩm</h2>
+              </div>
+              <ul class="powerup-guide">
+                <li><span class="pu-dot pu-laser">⚡</span> <strong>Tia Laser:</strong> Hiện đường ngắm nảy tường, bắn xuyên tức thì</li>
+                <li><span class="pu-dot pu-missile">🚀</span> <strong>Tên lửa tầm nhiệt:</strong> Tự tìm đường trong mê cung đuổi theo địch</li>
+                <li><span class="pu-dot pu-frag">💣</span> <strong>Bom chùm:</strong> Bấm bắn lần 2 để kích nổ 14 mảnh đạn</li>
+                <li><span class="pu-dot pu-gatling">🔥</span> <strong>Súng máy:</strong> Xả 14 viên đạn liên thanh siêu nhanh</li>
+                <li><span class="pu-dot pu-shield">🛡️</span> <strong>Khiên năng lượng:</strong> Chặn 1 phát bắn chí mạng</li>
+                <li><span class="pu-dot pu-mine">☢️</span> <strong>Mìn tàng hình:</strong> Ẩn hoàn toàn dữ liệu khỏi địch ở phía server!</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ROOM / ARENA VIEW ==================== -->
+    <section id="view-room" class="view">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-leave-room" class="btn btn-ghost btn-sm">← Rời phòng</button>
+          <div class="room-code-pill">
+            <span>PHÒNG</span>
+            <strong id="hud-room-code">----</strong>
+          </div>
+          <button id="btn-copy-invite" class="btn btn-primary btn-sm">📋 Copy Link Mời</button>
+        </div>
+
+        <div class="topbar-center">
+          <span id="hud-round-info" class="hud-chip">Phòng chờ</span>
+          <span id="hud-weapon-chip" class="hud-chip weapon-chip hidden"></span>
+        </div>
+
+        <div class="topbar-right">
+          <span id="hud-ping" class="hud-chip ping-chip">-- ms</span>
+          <button id="btn-toggle-chat" class="btn btn-ghost btn-sm hidden">💬 Chat <span id="chat-badge" class="chat-badge hidden">0</span></button>
+          <button id="btn-toggle-touch" class="btn btn-ghost btn-sm" title="Bật/tắt nút cảm ứng">🎮</button>
+          <button id="btn-toggle-mute" class="btn btn-ghost btn-sm" title="Bật/tắt âm thanh">🔊</button>
+        </div>
+      </header>
+
+      <!-- LOBBY PANEL (shown when phase === 'lobby') -->
+      <div id="panel-lobby" class="lobby-layout">
+        <div class="lobby-left card">
+          <div class="card-head">
+            <h2>Người chơi (<span id="lobby-player-count">0</span>/6)</h2>
+            <button id="btn-add-bot" class="btn btn-dark btn-sm host-only">➕ Thêm Bot Laika</button>
+          </div>
+
+          <div id="lobby-players-list" class="players-list"></div>
+
+          <div class="my-color-bar">
+            <span>Đổi màu xe:</span>
+            <div id="lobby-color-picker" class="color-picker compact"></div>
+          </div>
+
+          <div class="lobby-start-area">
+            <button id="btn-start-match" class="btn btn-primary btn-lg host-only">▶ BẮT ĐẦU TRẬN ĐẤU</button>
+            <div id="guest-wait-banner" class="wait-banner guest-only">
+              ⏳ Đang chờ chủ phòng bấm bắt đầu...
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-right">
+          <!-- Room Settings Card -->
+          <div class="card">
+            <div class="card-head">
+              <h2>Cài đặt phòng</h2>
+              <span class="badge-muted" id="settings-role-hint">Chỉ chủ phòng được sửa</span>
+            </div>
+            <div class="settings-grid">
+              <label class="setting-row">
+                <span>Kích thước mê cung</span>
+                <select id="set-maze-size" class="host-control">
+                  <option value="auto">Tự động theo số người</option>
+                  <option value="small">Nhỏ (7×5 — Đấu nhanh)</option>
+                  <option value="medium">Vừa (10×7 — Chuẩn)</option>
+                  <option value="large">Lớn (13×9 — Đông người)</option>
+                </select>
+              </label>
+
+              <label class="setting-row">
+                <span>Điểm chiến thắng</span>
+                <select id="set-win-score" class="host-control">
+                  <option value="5">5 điểm</option>
+                  <option value="10">10 điểm</option>
+                  <option value="15">15 điểm</option>
+                  <option value="20">20 điểm</option>
+                  <option value="0">Vô hạn (chơi tự do)</option>
+                </select>
+              </label>
+
+              <label class="setting-row">
+                <span>Tốc độ game</span>
+                <select id="set-speed" class="host-control">
+                  <option value="normal">Chuẩn cổ điển</option>
+                  <option value="fast">Nhanh (Hỗn chiến)</option>
+                </select>
+              </label>
+
+              <label class="setting-row">
+                <span>Độ khó Bot Laika</span>
+                <select id="set-bot-diff" class="host-control">
+                  <option value="easy">Dễ</option>
+                  <option value="normal">Chuẩn</option>
+                  <option value="hard">Laika Huyền Thoại 🔥</option>
+                </select>
+              </label>
+
+              <label class="setting-row toggle-row">
+                <span>Vật phẩm Power-up</span>
+                <input id="set-powerups" type="checkbox" class="host-control" checked />
+              </label>
+
+              <label class="setting-row toggle-row">
+                <span>Hiển thị phòng công khai</span>
+                <input id="set-public" type="checkbox" class="host-control" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Chat Card -->
+          <div class="card chat-card">
+            <div class="card-head">
+              <h2>Trò chuyện phòng</h2>
+            </div>
+            <div id="lobby-chat-log" class="chat-log"></div>
+            <form id="lobby-chat-form" class="chat-form">
+              <input id="lobby-chat-input" type="text" maxlength="140" placeholder="Nhắn tin cho bạn bè..." autocomplete="off" />
+              <button type="submit" class="btn btn-dark btn-sm">Gửi</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ARENA PANEL (shown when playing / countdown / grace / round_end / match_end) -->
+      <div id="panel-arena" class="arena-layout hidden">
+        <div class="canvas-stage">
+          <canvas id="game-canvas"></canvas>
+
+          <!-- Floating Kill Feed -->
+          <div id="kill-feed" class="kill-feed"></div>
+
+          <!-- Spectator Banner -->
+          <div id="spectator-banner" class="spectator-banner hidden">
+            👀 Bạn đang xem trận — sẽ tự động tham gia ở vòng kế tiếp!
+          </div>
+
+          <!-- Center Countdown / Round End / Match Victory Overlay -->
+          <div id="arena-overlay" class="arena-overlay hidden">
+            <div id="overlay-card" class="overlay-card"></div>
+          </div>
+
+          <!-- Floating In-Game Chat Drawer -->
+          <div id="arena-chat-drawer" class="arena-chat-drawer hidden">
+            <div class="card-head">
+              <strong>Chat phòng</strong>
+              <button id="btn-close-arena-chat" class="btn btn-ghost btn-sm">✕</button>
+            </div>
+            <div id="arena-chat-log" class="chat-log"></div>
+            <form id="arena-chat-form" class="chat-form">
+              <input id="arena-chat-input" type="text" maxlength="140" placeholder="Nhắn nhanh..." autocomplete="off" />
+              <button type="submit" class="btn btn-dark btn-sm">Gửi</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Classic Tank Trouble Bottom Scoreboard -->
+        <footer id="scoreboard" class="scoreboard"></footer>
+
+        <!-- Mobile / Touch Virtual Controls -->
+        <div id="touch-controls" class="touch-controls hidden">
+          <div class="touch-dpad">
+            <button class="touch-btn t-up" data-key="up" aria-label="Tiến">▲</button>
+            <button class="touch-btn t-left" data-key="left" aria-label="Quay trái">◀</button>
+            <button class="touch-btn t-right" data-key="right" aria-label="Quay phải">▶</button>
+            <button class="touch-btn t-down" data-key="down" aria-label="Lùi">▼</button>
+          </div>
+          <button class="touch-btn touch-fire" data-key="fire" aria-label="Bắn">BẮN</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
